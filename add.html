@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Add a Hoppy Hour friend</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.6; color: #2A1A0A; background-color: #FBF3E4; max-width: 680px; margin: 0 auto; padding: 40px 20px; }
+    h1 { color: #B36A0E; font-size: 2.2rem; margin-bottom: 0.2rem; }
+    a { color: #B36A0E; }
+    .code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 2rem; font-weight: 700; letter-spacing: 0.08em; color: #B36A0E; }
+    .button { display: inline-block; margin: 0.4rem 0.6rem 0.4rem 0; padding: 0.7rem 1rem; background: #E0A020; color: #2A1A0A; text-decoration: none; border-radius: 12px; font-weight: 650; }
+    .subtle { color: #6B5A45; }
+    .footer { margin-top: 3rem; font-size: 0.9rem; color: #6B5A45; border-top: 1px solid #E5D5B8; padding-top: 1.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Add a friend</h1>
+  <p class="subtle">This page tries to open Hoppy Hour. If it doesn't, use the code below.</p>
+  <p id="code" class="code">----</p>
+  <p id="missing" class="subtle" hidden>This link doesn't include a friend code.</p>
+  <p>
+    <a id="open" class="button" href="hoppyhour://add">Open in Hoppy Hour</a>
+    <a class="button" href="https://apps.apple.com/app/id6845001689">Get Hoppy Hour</a>
+  </p>
+  <p>In the app, open the Friends tab and confirm <strong>Add friend?</strong> They have to accept before either of you can see shared drinks. Sharing is off until someone turns it on.</p>
+  <p class="subtle">Hoppy Hour is for people 21 or older. A friend code is not a measure of intoxication, and it does not mean anyone is fine to drive.</p>
+  <div class="footer">
+    <p>Drink responsibly. Never drink and drive.</p>
+    <p><a href="./">Support</a> · <a href="privacy.html">Privacy Policy</a></p>
+  </div>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var raw = (params.get("code") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      var alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      var ok = raw.length === 8 && raw.split("").every(function (ch) { return alphabet.indexOf(ch) !== -1; });
+      var codeEl = document.getElementById("code");
+      var open = document.getElementById("open");
+      if (!ok) {
+        codeEl.hidden = true;
+        document.getElementById("missing").hidden = false;
+        open.hidden = true;
+        return;
+      }
+      codeEl.textContent = raw;
+      var appURL = "hoppyhour://add?code=" + encodeURIComponent(raw);
+      open.href = appURL;
+      window.setTimeout(function () { window.location.href = appURL; }, 400);
+    })();
+  </script>
+</body>
+</html>
