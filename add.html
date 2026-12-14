@@ -17,16 +17,16 @@
 </head>
 <body>
   <h1>Add a friend</h1>
-  <p class="subtitle">This page tries to open Hoppy Hour. If it doesn't, use the code below.</p>
+  <p class="subtitle">This page tries to open Hoppy Hour. If it doesn't, use the username below.</p>
   <p id="code" class="code">----</p>
-  <p id="missing" class="subtitle" hidden>This link doesn't include a friend code.</p>
+  <p id="missing" class="subtitle" hidden>This link doesn't include a username.</p>
   <p>
-    <button type="button" class="button" id="copy" hidden>Copy code</button>
+    <button type="button" class="button" id="copy" hidden>Copy username</button>
     <a id="open" class="button" href="hoppyhour://add">Open in Hoppy Hour</a>
     <a class="button" href="https://apps.apple.com/app/id6845001689">Get Hoppy Hour</a>
   </p>
-  <p>In the app, open the Friends tab and confirm <strong>Add friend?</strong> They have to accept before either of you can see shared drinks. Sharing is off until someone turns it on.</p>
-  <p class="subtitle">Hoppy Hour is for people 21 or older. A friend code is not a measure of intoxication, and it does not mean anyone is fine to drive.</p>
+  <p>In the app, open the Friends tab and confirm <strong>Add friend?</strong> They have to accept before either of you can see a profile. Sharing stays off until someone turns it on.</p>
+  <p class="subtitle">Hoppy Hour is for people 21 or older. A username is not a measure of intoxication, and it does not mean anyone is fine to drive.</p>
   <div class="footer">
     <p>Drink responsibly. Never drink and drive.</p>
     <p><a href="./">Support</a> · <a href="privacy.html">Privacy Policy</a></p>
@@ -34,20 +34,27 @@
   <script>
     (function () {
       var params = new URLSearchParams(window.location.search);
-      var raw = (params.get("code") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
-      var alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
-      var ok = raw.length === 8 && raw.split("").every(function (ch) { return alphabet.indexOf(ch) !== -1; });
+      var username = (params.get("u") || "").trim();
+      var legacy = (params.get("code") || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+      var userOK = /^[A-Za-z0-9_.]{3,20}$/.test(username) && !username.startsWith(".") && !username.endsWith(".");
+      var codeOK = legacy.length === 8 && legacy.split("").every(function (ch) {
+        return "ABCDEFGHJKLMNPQRSTUVWXYZ23456789".indexOf(ch) !== -1;
+      });
       var codeEl = document.getElementById("code");
       var open = document.getElementById("open");
       var copy = document.getElementById("copy");
-      if (!ok) {
+      var label = userOK ? "@" + username : (codeOK ? legacy : "");
+      var appURL = userOK
+        ? "hoppyhour://add?u=" + encodeURIComponent(username)
+        : (codeOK ? "hoppyhour://add?code=" + encodeURIComponent(legacy) : "");
+      if (!label) {
         codeEl.hidden = true;
         document.getElementById("missing").hidden = false;
         open.hidden = true;
         return;
       }
-      codeEl.textContent = raw;
-      var appURL = "hoppyhour://add?code=" + encodeURIComponent(raw);
+      codeEl.textContent = label;
+      var raw = userOK ? username : legacy;
       open.href = appURL;
       copy.hidden = false;
       copy.addEventListener("click", function () {
